@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Build output
+build/
+dist/
+*.spec
+WT Battle Timer.exe
+
+# Local user data and temporary files
+wt_timer_data.json
+*.tmp
+icon-preview.png
+WT Battle Timer 1.0.zip
+
+# Local development history
+PROJECT_LOG.md

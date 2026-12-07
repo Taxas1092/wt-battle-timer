@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="570" viewBox="0 0 860 570">
+  <rect width="860" height="570" fill="#101217"/>
+  <rect x="115" y="60" width="630" height="450" rx="18" fill="#181a1f" stroke="#394150" stroke-width="2"/>
+  <rect x="115" y="60" width="630" height="48" rx="18" fill="#222630"/>
+  <text x="142" y="91" fill="#f5f7fa" font-family="Segoe UI, Arial" font-size="18">◷  WT Battle Timer</text>
+  <rect x="145" y="132" width="130" height="38" rx="7" fill="#242a34"/>
+  <text x="164" y="157" fill="#cdd5e1" font-family="Segoe UI, Arial" font-size="16">☰  Профили</text>
+  <text x="655" y="157" fill="#9aa4b2" font-family="Segoe UI, Arial" font-size="16" font-weight="bold">WT BATTLE TIMER</text>
+  <text x="430" y="215" fill="#65d6a6" font-family="Segoe UI, Arial" font-size="25" font-weight="bold" text-anchor="middle">Профиль 1</text>
+  <text x="430" y="305" fill="#f5f7fa" font-family="Consolas, monospace" font-size="66" font-weight="bold" text-anchor="middle">02:14:37</text>
+  <text x="430" y="335" fill="#9aa4b2" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" text-anchor="middle">ОБЩЕЕ ВРЕМЯ</text>
+  <text x="430" y="372" fill="#65d6a6" font-family="Segoe UI, Arial" font-size="16" text-anchor="middle">В бою</text>
+  <text x="430" y="407" fill="#c6ceda" font-family="Segoe UI, Arial" font-size="18" text-anchor="middle">Сегодня: 00:42:18</text>
+  <rect x="222" y="435" width="132" height="43" rx="7" fill="#3b4352"/>
+  <rect x="374" y="435" width="132" height="43" rx="7" fill="#3b4352"/>
+  <rect x="526" y="435" width="112" height="43" rx="7" fill="#2563a9"/>
+  <text x="288" y="462" fill="white" font-family="Segoe UI, Arial" font-size="16" font-weight="bold" text-anchor="middle">↻  Общее</text>
+  <text x="440" y="462" fill="white" font-family="Segoe UI, Arial" font-size="16" font-weight="bold" text-anchor="middle">☼  Сегодня</text>
+  <text x="582" y="462" fill="white" font-family="Segoe UI, Arial" font-size="16" font-weight="bold" text-anchor="middle">⏸  Пауза</text>
+</svg>
