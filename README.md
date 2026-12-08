@@ -20,7 +20,7 @@
 
 Нужен Python 3.10 или новее. Запустите `build.bat`: скрипт автоматически создаст виртуальное окружение, установит зависимости и соберёт `WT Battle Timer.exe`.
 
-После сборки запустите `run.bat` или сам EXE.
+PyInstaller сначала создаёт файл `dist\WT Battle Timer.exe`, после чего `build.bat` копирует его в корень проекта как `WT Battle Timer.exe`. Запускайте именно корневой `WT Battle Timer.exe` или `run.bat`, который открывает этот же файл.
 
 ## Данные
 
@@ -48,7 +48,7 @@ WT Battle Timer is a lightweight Windows timer that tracks time spent in War Thu
 
 Python 3.10+ is required. Run `build.bat`; it creates a virtual environment, installs dependencies automatically, and builds `WT Battle Timer.exe`.
 
-Then run `run.bat` or the executable itself.
+PyInstaller first produces `dist\WT Battle Timer.exe`; `build.bat` then copies the final executable to the project root as `WT Battle Timer.exe`. Run the root-level `WT Battle Timer.exe` or `run.bat`, which launches that same file.
 
 ## Data
 
