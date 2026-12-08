@@ -22,6 +22,18 @@
 
 PyInstaller сначала создаёт файл `dist\WT Battle Timer.exe`, после чего `build.bat` копирует его в корень проекта как `WT Battle Timer.exe`. Запускайте именно корневой `WT Battle Timer.exe` или `run.bat`, который открывает этот же файл.
 
+## Запуск в Windows — пошагово
+
+Готовый EXE намеренно не хранится в репозитории. Чтобы получить его из исходников:
+
+1. Установите [Python 3.10 или новее](https://www.python.org/downloads/windows/). При установке включите опцию **Add Python to PATH**.
+2. Скачайте проект через **Code → Download ZIP** на GitHub и распакуйте архив в любую папку.
+3. Дважды кликните `build.bat` и дождитесь сообщения `Build completed successfully`. При первом запуске будут автоматически установлены нужные библиотеки — вручную `pip install` выполнять не нужно.
+4. В папке проекта появится `WT Battle Timer.exe`. Дважды кликните по этому файлу, чтобы запустить программу.
+5. В дальнейшем используйте `WT Battle Timer.exe` или `run.bat`. Не запускайте файл из папки `dist`: он является промежуточным результатом сборки.
+
+Файл `wt_timer_data.json` создаётся рядом с EXE и хранит профили и счётчики. Не удаляйте его, если хотите сохранить статистику.
+
 ## Данные
 
 Профили сохраняются локально в `wt_timer_data.json` рядом с EXE. Этот файл намеренно исключён из Git, чтобы личные данные и игровая статистика не публиковались.
@@ -49,6 +61,18 @@ WT Battle Timer is a lightweight Windows timer that tracks time spent in War Thu
 Python 3.10+ is required. Run `build.bat`; it creates a virtual environment, installs dependencies automatically, and builds `WT Battle Timer.exe`.
 
 PyInstaller first produces `dist\WT Battle Timer.exe`; `build.bat` then copies the final executable to the project root as `WT Battle Timer.exe`. Run the root-level `WT Battle Timer.exe` or `run.bat`, which launches that same file.
+
+## Running on Windows — step by step
+
+The compiled EXE is intentionally not stored in the repository. To create it from source:
+
+1. Install [Python 3.10 or newer](https://www.python.org/downloads/windows/). Enable **Add Python to PATH** during installation.
+2. Download the project using **Code → Download ZIP** on GitHub, then extract the archive to any folder.
+3. Double-click `build.bat` and wait for `Build completed successfully`. Required libraries are installed automatically on the first run; no manual `pip install` is needed.
+4. `WT Battle Timer.exe` will appear in the project root. Double-click that file to start the application.
+5. Later, use the root-level `WT Battle Timer.exe` or `run.bat`. Do not launch the file from `dist`; it is an intermediate build output.
+
+`wt_timer_data.json` is created next to the EXE and stores profiles and timer values. Keep it if you want to retain your statistics.
 
 ## Data
 
