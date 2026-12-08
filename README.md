@@ -11,7 +11,7 @@
 - Пять независимых профилей с фиксированным порядком и пользовательскими именами.
 - Отдельные счётчики **общего времени** и **времени сегодня** для каждого профиля.
 - Переименование профиля двойным кликом по его имени.
-- Пауза, отдельные сбросы общего и дневного времени.
+- Пауза и две отдельные кнопки сброса: **«Сброс общего»** обнуляет только бессрочный счётчик активного профиля, а **«Сброс сегодня»** — только счётчик «Сегодня».
 - Проверка боя через `mission.json` и `map_info.json`, чтобы не считать время в ангаре.
 - Тёмная компактная тема, трей-меню и автозагрузка Windows.
 - Сохранение локальных данных рядом с EXE.
@@ -39,7 +39,7 @@ WT Battle Timer is a lightweight Windows timer that tracks time spent in War Thu
 - Five independent profiles in a fixed order with custom names.
 - Separate **total** and **today** timers for every profile.
 - Rename a profile by double-clicking its name.
-- Pause control and separate reset controls for total and today timers.
+- Pause control and two explicit reset buttons: **Reset total** clears only the active profile's lifetime counter, while **Reset today** clears only its today counter.
 - Battle detection via `mission.json` and `map_info.json`, preventing time from being counted in the hangar.
 - Compact dark UI, system-tray menu, and Windows autostart.
 - Local data stored next to the executable.
