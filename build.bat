@@ -2,61 +2,90 @@
 setlocal EnableExtensions
 cd /d "%~dp0"
 
-python --version >nul 2>&1
-if errorlevel 1 (
-    echo.
-    echo Python 3.10 or newer was not found.
-    echo Install Python from the page opened in your browser, then run this file again.
-    start "" "https://www.python.org/downloads/windows/"
-    pause
-    exit /b 1
-)
+call :find_python
+if defined PYTHON_EXE goto :python_ready
 
-for /f "tokens=2" %%V in ('python --version 2^>^&1') do set PYTHON_VERSION=%%V
-for /f "tokens=1,2 delims=." %%A in ("%PYTHON_VERSION%") do (
-    set PY_MAJOR=%%A
-    set PY_MINOR=%%B
-)
-if not "%PY_MAJOR%"=="3" goto :version_error
-if %PY_MINOR% LSS 10 goto :version_error
-goto :version_ok
-
-:version_error
 echo.
-echo Python 3.10 or newer is required. Detected: %PYTHON_VERSION%
+echo Python 3.10 or newer was not found. Attempting to install Python 3.12 automatically...
+where winget >nul 2>&1
+if errorlevel 1 goto :winget_missing
+
+winget install --id Python.Python.3.12 --exact --silent --accept-package-agreements --accept-source-agreements
+if errorlevel 1 goto :install_failed
+
+call :find_python
+if defined PYTHON_EXE goto :python_ready
+goto :install_failed
+
+:winget_missing
+echo.
+echo Windows Package Manager (winget) is not available on this PC.
+echo Install Python 3.10 or newer from the page opened in your browser.
 start "" "https://www.python.org/downloads/windows/"
 pause
 exit /b 1
 
-:version_ok
+:install_failed
+echo.
+echo Python could not be installed automatically.
+echo Install Python 3.10 or newer from the page opened in your browser, then run build.bat again.
+start "" "https://www.python.org/downloads/windows/"
+pause
+exit /b 1
+
+:python_ready
+echo Using Python command: %PYTHON_EXE%
+
 if not exist ".venv\Scripts\python.exe" (
     echo Creating virtual environment...
-    python -m venv .venv
+    call %PYTHON_EXE% -m venv .venv
     if errorlevel 1 goto :failed
 )
 
-call ".venv\Scripts\activate.bat"
-if errorlevel 1 goto :failed
+set "VENV_PYTHON=.venv\Scripts\python.exe"
 echo Updating pip...
-python -m pip install --upgrade pip
+"%VENV_PYTHON%" -m pip install --upgrade pip
 if errorlevel 1 goto :failed
+
 echo Installing build dependencies...
-python -m pip install -r requirements.txt
+"%VENV_PYTHON%" -m pip install -r requirements.txt
 if errorlevel 1 goto :failed
 
 echo Creating application icon...
-python create_icon.py
+"%VENV_PYTHON%" create_icon.py
 if errorlevel 1 goto :failed
 
-pyinstaller --noconfirm --clean --onefile --windowed --name "WT Battle Timer" --icon=icon.ico --add-data "icon.ico;." main.py
+echo Building WT Battle Timer.exe...
+"%VENV_PYTHON%" -m PyInstaller --noconfirm --clean --onefile --windowed --name "WT Battle Timer" --icon=icon.ico --add-data "icon.ico;." main.py
 if errorlevel 1 goto :failed
 
 copy /y "dist\WT Battle Timer.exe" "WT Battle Timer.exe" >nul
-if errorlevel 1 goto :failed
+if errorlevel 1 goto :exe_in_use
 echo.
 echo Build completed successfully.
 echo File created: "%CD%\WT Battle Timer.exe"
 pause
+exit /b 0
+
+:exe_in_use
+echo.
+echo The new EXE was built, but the old "WT Battle Timer.exe" is still running.
+echo Close WT Battle Timer completely from its tray menu, then run build.bat again.
+pause
+exit /b 1
+
+:find_python
+set "PYTHON_EXE="
+for %%V in (3.13 3.12 3.11 3.10) do (
+    if not defined PYTHON_EXE (
+        py -%%V -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1
+        if not errorlevel 1 set "PYTHON_EXE=py -%%V"
+    )
+)
+if defined PYTHON_EXE exit /b 0
+
+python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1
+if not errorlevel 1 set "PYTHON_EXE=python"
 exit /b 0
 
 :failed
