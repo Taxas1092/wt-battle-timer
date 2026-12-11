@@ -18,7 +18,7 @@
 
 ## Быстрый запуск — готовый EXE
 
-Самый простой вариант — скачать готовый `WT Battle Timer.exe` из раздела [Releases](../../releases/latest), распаковать его в любую папку и дважды кликнуть по EXE. Python, `pip` и сборка для этого варианта **не нужны**. Рядом с EXE автоматически появится `wt_timer_data.json` с профилями и статистикой.
+Самый простой вариант — скачать готовый `WT-Battle-Timer.exe` из раздела [Releases](../../releases/latest), распаковать его в любую папку и дважды кликнуть по EXE. Python, `pip` и сборка для этого варианта **не нужны**. Профили и статистика автоматически сохраняются в `%APPDATA%\\WT Battle Timer\\wt_timer_data.json`.
 
 ## Сборка из исходников
 
@@ -30,17 +30,17 @@ PyInstaller сначала создаёт файл `dist\WT Battle Timer.exe`, �
 
 Готовый EXE намеренно не хранится в репозитории. Чтобы получить его из исходников:
 
-1. **Рекомендуется:** откройте [Releases](../../releases/latest), скачайте `WT Battle Timer.exe` из блока **Assets**, поместите его в отдельную папку и запустите двойным кликом. Python не требуется.
+1. **Рекомендуется:** откройте [Releases](../../releases/latest), скачайте `WT-Battle-Timer.exe` из блока **Assets**, поместите его в отдельную папку и запустите двойным кликом. Python не требуется.
 2. **Для сборки из исходников:** скачайте проект через **Code → Download ZIP**, распакуйте его и дважды кликните `build.bat`.
 3. Скрипт сам выберет Python 3.10+ или установит Python 3.12 через `winget`. Для автоматической установки нужен современный Windows 10/11 с компонентом «Установщик приложений»; если его нет, скрипт откроет официальную страницу Python.
 4. Дождитесь сообщения `Build completed successfully`. Ручной `pip install` не требуется.
 5. В папке проекта появится `WT Battle Timer.exe`. В дальнейшем запускайте именно его или `run.bat`. Не запускайте файл из папки `dist`: он является промежуточным результатом сборки.
 
-Файл `wt_timer_data.json` создаётся рядом с EXE и хранит профили и счётчики. Не удаляйте его, если хотите сохранить статистику.
+Файл `%APPDATA%\\WT Battle Timer\\wt_timer_data.json` хранит профили и счётчики. Не удаляйте его, если хотите сохранить статистику. При первом запуске новой версии прежний `wt_timer_data.json`, находящийся рядом с EXE, автоматически переносится в AppData; исходный файл остаётся как резервная копия.
 
 ## Данные
 
-Профили сохраняются локально в `wt_timer_data.json` рядом с EXE. Этот файл намеренно исключён из Git, чтобы личные данные и игровая статистика не публиковались.
+Профили сохраняются локально в `%APPDATA%\\WT Battle Timer\\wt_timer_data.json`. Этот файл намеренно не входит в Git, чтобы личные данные и игровая статистика не публиковались.
 
 ---
 
@@ -62,7 +62,7 @@ WT Battle Timer is a lightweight Windows timer that tracks time spent in War Thu
 
 ## Quick start — ready-made EXE
 
-The easiest option is to download the ready-made `WT Battle Timer.exe` from [Releases](../../releases/latest), place it in any folder, and double-click it. **No Python, pip, or build step is required.** The app creates `wt_timer_data.json` next to the EXE for profiles and statistics.
+The easiest option is to download the ready-made `WT-Battle-Timer.exe` from [Releases](../../releases/latest), place it in any folder, and double-click it. **No Python, pip, or build step is required.** Profiles and statistics are saved automatically in `%APPDATA%\\WT Battle Timer\\wt_timer_data.json`.
 
 ## Build from source
 
@@ -74,14 +74,14 @@ PyInstaller first produces `dist\WT Battle Timer.exe`; `build.bat` then copies t
 
 The compiled EXE is intentionally not stored in the repository. To create it from source:
 
-1. **Recommended:** open [Releases](../../releases/latest), download `WT Battle Timer.exe` under **Assets**, put it in its own folder, and double-click it. Python is not required.
+1. **Recommended:** open [Releases](../../releases/latest), download `WT-Battle-Timer.exe` under **Assets**, put it in its own folder, and double-click it. Python is not required.
 2. **To build from source:** download the project through **Code → Download ZIP**, extract it, and double-click `build.bat`.
 3. The script chooses Python 3.10+ automatically or installs Python 3.12 through `winget`. Automatic installation requires current Windows 10/11 with App Installer; otherwise the script opens the official Python download page.
 4. Wait for `Build completed successfully`. No manual `pip install` is needed.
 5. `WT Battle Timer.exe` will appear in the project root. Use that file or `run.bat` later. Do not launch the file from `dist`; it is an intermediate build output.
 
-`wt_timer_data.json` is created next to the EXE and stores profiles and timer values. Keep it if you want to retain your statistics.
+`%APPDATA%\\WT Battle Timer\\wt_timer_data.json` stores profiles and timer values. Keep it if you want to retain your statistics. On the first run, the new version migrates a legacy `wt_timer_data.json` found next to the EXE and leaves that old file as a backup.
 
 ## Data
 
-Profile data is stored locally in `wt_timer_data.json` next to the EXE. The file is intentionally ignored by Git so personal usage data is never published.
+Profile data is stored locally in `%APPDATA%\\WT Battle Timer\\wt_timer_data.json`. The file is intentionally ignored by Git so personal usage data is never published.

@@ -25,6 +25,12 @@ def set_windows_app_id() -> None:
 def application_dir() -> Path:
     return Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 
+def user_data_path() -> Path:
+    """Store mutable profile data outside the application installation folder."""
+    appdata = os.environ.get("APPDATA")
+    base_dir = Path(appdata) if appdata else application_dir()
+    return base_dir / "WT Battle Timer" / "wt_timer_data.json"
+
 def resource_path(name: str) -> Path:
     return Path(getattr(sys, "_MEIPASS", application_dir())) / name
 
@@ -50,10 +56,14 @@ class Tooltip:
 class BattleTimer:
     def __init__(self) -> None:
         set_windows_app_id()
-        self.data_path = application_dir() / "wt_timer_data.json"
+        self.data_path = user_data_path()
+        self.legacy_data_path = application_dir() / "wt_timer_data.json"
+        self._migrate_legacy_data = False
         self.lock = threading.Lock(); self.running = self.paused = self.closing = False
         self.show_requested = threading.Event(); self.last_tick = time.monotonic(); self.active_profile = 0
         self.profiles = self._load_data()
+        if self._migrate_legacy_data:
+            self._save_data()
         self.root = tk.Tk(); self.root.title("WT Battle Timer"); self.root.geometry("430x285"); self.root.resizable(False, False); self.root.configure(bg="#181a1f")
         icon = resource_path("icon.ico")
         if icon.exists(): self.root.iconbitmap(default=str(icon))
@@ -70,8 +80,12 @@ class BattleTimer:
         return [{"name": f"Профиль {i}", "total_seconds": 0.0, "today_seconds": 0.0} for i in range(1, 6)]
     def _load_data(self) -> list[dict[str, Any]]:
         result = self._new_profiles()
+        source_path = self.data_path
+        if not source_path.is_file() and self.legacy_data_path.is_file():
+            source_path = self.legacy_data_path
+            self._migrate_legacy_data = True
         try:
-            with self.data_path.open(encoding="utf-8") as file: data = json.load(file)
+            with source_path.open(encoding="utf-8") as file: data = json.load(file)
             if isinstance(data.get("profiles"), list):
                 for i, saved in enumerate(data["profiles"][:5]):
                     if isinstance(saved, dict):
@@ -89,6 +103,7 @@ class BattleTimer:
         with self.lock: payload = {"version": 2, "profiles": self.profiles, "active_profile": self.active_profile}
         tmp = self.data_path.with_suffix(".tmp")
         try:
+            self.data_path.parent.mkdir(parents=True, exist_ok=True)
             with tmp.open("w", encoding="utf-8") as file: json.dump(payload, file, ensure_ascii=False, indent=2)
             os.replace(tmp, self.data_path)
         except OSError:
