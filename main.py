@@ -56,6 +56,7 @@ class Tooltip:
 class BattleTimer:
     def __init__(self) -> None:
         set_windows_app_id()
+        self.start_minimized_to_tray = "--minimized-to-tray" in sys.argv
         self.data_path = user_data_path()
         self.legacy_data_path = application_dir() / "wt_timer_data.json"
         self._migrate_legacy_data = False
@@ -68,10 +69,12 @@ class BattleTimer:
         icon = resource_path("icon.ico")
         if icon.exists(): self.root.iconbitmap(default=str(icon))
         self.root.protocol("WM_DELETE_WINDOW", self.hide_window)
+        if self.start_minimized_to_tray: self.root.withdraw()
         self.status_var, self.profile_var = tk.StringVar(value="Ожидание боя…"), tk.StringVar()
         self.total_var, self.today_var, self.pause_var = tk.StringVar(value="00:00:00"), tk.StringVar(), tk.StringVar(value="Пауза")
         self.profile_popup: tk.Toplevel | None = None; self._build_ui()
         self.tray_icon = self._create_tray_icon()
+        self._refresh_autostart_entry()
         threading.Thread(target=self.tray_icon.run, daemon=True).start(); threading.Thread(target=self._poll_api, daemon=True).start()
         self.root.after(150, self._refresh_ui)
 
@@ -210,22 +213,34 @@ class BattleTimer:
     @staticmethod
     def is_autostart_enabled() -> bool:
         return autostart_file().is_file()
+    @staticmethod
+    def _autostart_script() -> str:
+        executable = Path(sys.executable if getattr(sys, "frozen", False)
+                          else application_dir() / "WT Battle Timer.exe")
+        command = str(executable).replace('"', '""')
+        return (
+            'Set shell = CreateObject("WScript.Shell")\r\n'
+            f'shell.Run Chr(34) & "{command}" & Chr(34) & " --minimized-to-tray", 0, False\r\n'
+        )
+    def _write_autostart_entry(self) -> None:
+        entry = autostart_file()
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        entry.write_text(self._autostart_script(), encoding="utf-8")
+    def _refresh_autostart_entry(self) -> None:
+        """Update an enabled entry so upgrades gain the tray-only flag."""
+        entry = autostart_file()
+        if not entry.is_file(): return
+        try: self._write_autostart_entry()
+        except OSError: pass
     def toggle_autostart(self, _icon: Any = None, _item: Any = None) -> None:
         entry = autostart_file()
         try:
             if entry.exists():
                 entry.unlink()
             else:
-                # The VBS launcher starts the windowed EXE without a console flash.
-                executable = Path(sys.executable if getattr(sys, "frozen", False)
-                                  else application_dir() / "WT Battle Timer.exe")
-                entry.parent.mkdir(parents=True, exist_ok=True)
-                command = str(executable).replace('"', '""')
-                entry.write_text(
-                    'Set shell = CreateObject("WScript.Shell")\r\n'
-                    f'shell.Run Chr(34) & "{command}" & Chr(34), 0, False\r\n',
-                    encoding="utf-8",
-                )
+                # The VBS launcher keeps the app out of view until the user
+                # chooses “Показать” from the tray menu.
+                self._write_autostart_entry()
         except OSError:
             return
         self.tray_icon.update_menu()

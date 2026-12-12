@@ -14,6 +14,7 @@
 - Пауза и две отдельные кнопки сброса: **«Сброс общего»** обнуляет только бессрочный счётчик активного профиля, а **«Сброс сегодня»** — только счётчик «Сегодня».
 - Проверка боя через `mission.json` и `map_info.json`, чтобы не считать время в ангаре.
 - Тёмная компактная тема, трей-меню и автозагрузка Windows.
+- При автозапуске программа сразу скрыта в системном трее; окно открывается только через «Показать» в меню иконки.
 - Сохранение локальных данных рядом с EXE.
 
 ## Быстрый запуск — готовый EXE
@@ -58,6 +59,7 @@ WT Battle Timer is a lightweight Windows timer that tracks time spent in War Thu
 - Pause control and two explicit reset buttons: **Reset total** clears only the active profile's lifetime counter, while **Reset today** clears only its today counter.
 - Battle detection via `mission.json` and `map_info.json`, preventing time from being counted in the hangar.
 - Compact dark UI, system-tray menu, and Windows autostart.
+- On Windows autostart, the app begins hidden in the system tray; use “Show” from the tray menu to open its window.
 - Local data stored next to the executable.
 
 ## Quick start — ready-made EXE
