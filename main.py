@@ -178,15 +178,18 @@ class BattleTimer:
         self.reset_on_start_var = tk.BooleanVar(value=bool(self.settings["reset_today_on_start"]))
         self.auto_reset_var = tk.BooleanVar(value=bool(self.settings["auto_reset_enabled"]))
         self.auto_reset_hours_var = tk.StringVar(value=str(self.settings["auto_reset_hours"]))
-        self.setting_toggle_buttons: list[tuple[tk.Checkbutton, tk.BooleanVar]] = []
+        self.setting_toggle_buttons: list[tuple[tk.Button, tk.BooleanVar]] = []
         def setting_row(parent: tk.Widget, title: str, description: str, variable: tk.BooleanVar, command: Any = None) -> None:
             row = tk.Frame(parent, bg="#20242c", padx=11, pady=7); row.pack(fill="x", pady=(0,5))
             text = tk.Frame(row, bg="#20242c"); text.pack(side="left", fill="x", expand=True)
             tk.Label(text, text=title, font=("Segoe UI", 9, "bold"), fg="#edf1f7", bg="#20242c").pack(anchor="w")
             tk.Label(text, text=description, font=("Segoe UI", 8), fg="#aeb8c7", bg="#20242c").pack(anchor="w", pady=(1,0))
-            button = tk.Checkbutton(row, variable=variable, indicatoron=False, command=command or self._refresh_setting_toggle_buttons,
-                                    font=("Segoe UI", 8, "bold"), fg="white", activeforeground="white", relief="flat", bd=0,
-                                    cursor="hand2", padx=8, pady=4)
+            def toggle() -> None:
+                variable.set(not variable.get())
+                if command: command()
+                else: self._refresh_setting_toggle_buttons()
+            button = tk.Button(row, command=toggle, font=("Segoe UI", 8, "bold"), fg="white", activeforeground="white",
+                               relief="flat", bd=0, cursor="hand2", padx=8, pady=4)
             button.pack(side="right", padx=(8,0))
             self.setting_toggle_buttons.append((button, variable))
         setting_row(body, "Автозагрузка Windows", "Запускать программу скрыто в трее", self.autostart_var)
@@ -216,7 +219,7 @@ class BattleTimer:
     def _refresh_setting_toggle_buttons(self) -> None:
         for button, variable in getattr(self, "setting_toggle_buttons", []):
             enabled = variable.get()
-            button.configure(text="✓  ВКЛ" if enabled else "ВЫКЛ", bg="#237b59" if enabled else "#3b4352", activebackground="#2d9a70" if enabled else "#556177")
+            button.configure(text="●  ВКЛ" if enabled else "○  ВЫКЛ", bg="#237b59" if enabled else "#3b4352", activebackground="#2d9a70" if enabled else "#556177")
     def save_settings(self) -> None:
         try: hours = min(8760, max(1, int(self.auto_reset_hours_var.get())))
         except (TypeError, ValueError):
