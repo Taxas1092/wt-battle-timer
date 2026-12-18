@@ -12,6 +12,11 @@ POLL_SECONDS = 1.5
 API_URL = "http://localhost:8111/mission.json"
 MAP_INFO_URL = "http://localhost:8111/map_info.json"
 PROFILE_COUNT = 5
+DEFAULT_SETTINGS = {
+    "auto_reset_enabled": True,
+    "auto_reset_hours": 24,
+    "reset_today_on_start": False,
+}
 
 
 def set_windows_app_id() -> None:
@@ -62,8 +67,10 @@ class BattleTimer:
         self._migrate_legacy_data = False
         self.lock = threading.Lock(); self.running = self.paused = self.closing = False
         self.show_requested = threading.Event(); self.last_tick = time.monotonic(); self.active_profile = 0
+        self.settings: dict[str, Any] = self._new_settings()
+        self._data_needs_save = False
         self.profiles = self._load_data()
-        if self._migrate_legacy_data:
+        if self._apply_today_reset_rules_on_start() or self._migrate_legacy_data or self._data_needs_save:
             self._save_data()
         self.root = tk.Tk(); self.root.title("WT Battle Timer"); self.root.geometry("430x285"); self.root.resizable(False, False); self.root.configure(bg="#181a1f")
         icon = resource_path("icon.ico")
@@ -72,7 +79,7 @@ class BattleTimer:
         if self.start_minimized_to_tray: self.root.withdraw()
         self.status_var, self.profile_var = tk.StringVar(value="Ожидание боя…"), tk.StringVar()
         self.total_var, self.today_var, self.pause_var = tk.StringVar(value="00:00:00"), tk.StringVar(), tk.StringVar(value="Пауза")
-        self.profile_popup: tk.Toplevel | None = None; self._build_ui()
+        self.profile_popup: tk.Toplevel | None = None; self.settings_popup: tk.Toplevel | None = None; self._build_ui()
         self.tray_icon = self._create_tray_icon()
         self._refresh_autostart_entry()
         threading.Thread(target=self.tray_icon.run, daemon=True).start(); threading.Thread(target=self._poll_api, daemon=True).start()
@@ -81,6 +88,21 @@ class BattleTimer:
     @staticmethod
     def _new_profiles() -> list[dict[str, Any]]:
         return [{"name": f"Профиль {i}", "total_seconds": 0.0, "today_seconds": 0.0} for i in range(1, 6)]
+    @staticmethod
+    def _new_settings() -> dict[str, Any]:
+        return {**DEFAULT_SETTINGS, "last_today_reset": time.time()}
+    @staticmethod
+    def _normalize_settings(saved: Any) -> dict[str, Any]:
+        result = BattleTimer._new_settings()
+        if not isinstance(saved, dict):
+            return result
+        result["auto_reset_enabled"] = bool(saved.get("auto_reset_enabled", result["auto_reset_enabled"]))
+        result["reset_today_on_start"] = bool(saved.get("reset_today_on_start", result["reset_today_on_start"]))
+        try: result["auto_reset_hours"] = min(8760, max(1, int(saved.get("auto_reset_hours", result["auto_reset_hours"]))))
+        except (TypeError, ValueError): pass
+        try: result["last_today_reset"] = max(0.0, float(saved.get("last_today_reset", result["last_today_reset"])))
+        except (TypeError, ValueError): pass
+        return result
     def _load_data(self) -> list[dict[str, Any]]:
         result = self._new_profiles()
         source_path = self.data_path
@@ -94,16 +116,19 @@ class BattleTimer:
                     if isinstance(saved, dict):
                         result[i] = {"name": str(saved.get("name", result[i]["name"])).strip() or result[i]["name"], "total_seconds": max(0, float(saved.get("total_seconds", 0))), "today_seconds": max(0, float(saved.get("today_seconds", 0)))}
                 self.active_profile = min(max(int(data.get("active_profile", 0)), 0), 4)
+                self.settings = self._normalize_settings(data.get("settings"))
+                self._data_needs_save = not isinstance(data.get("settings"), dict)
             else:
                 # Version 1.0 only had one counter. It represents already
                 # accumulated battle time, so preserve it in both new views.
                 old_seconds = max(0, float(data.get("today_seconds", 0)))
                 result[0]["today_seconds"] = old_seconds
                 result[0]["total_seconds"] = old_seconds
+                self._data_needs_save = True
         except (OSError, ValueError, TypeError, json.JSONDecodeError): pass
         return result
     def _save_data(self) -> None:
-        with self.lock: payload = {"version": 2, "profiles": self.profiles, "active_profile": self.active_profile}
+        with self.lock: payload = {"version": 3, "profiles": self.profiles, "active_profile": self.active_profile, "settings": self.settings}
         tmp = self.data_path.with_suffix(".tmp")
         try:
             self.data_path.parent.mkdir(parents=True, exist_ok=True)
@@ -115,9 +140,14 @@ class BattleTimer:
     def _build_ui(self) -> None:
         outer = tk.Frame(self.root, bg="#181a1f", padx=16, pady=13); outer.pack(expand=True, fill="both")
         header = tk.Frame(outer, bg="#181a1f"); header.pack(fill="x")
+        self.settings_button = tk.Button(header, text="⚙", command=self.show_settings, font=("Segoe UI Symbol", 12, "bold"),
+                                         fg="#cdd5e1", bg="#242a34", activeforeground="white", activebackground="#394150",
+                                         bd=0, cursor="hand2", padx=7, pady=2)
+        self.settings_button.pack(side="left")
+        Tooltip(self.settings_button, lambda: "Настройки")
         tk.Button(header, text="☰  Профили", command=self.show_profiles, font=("Segoe UI", 9, "bold"),
                   fg="#cdd5e1", bg="#242a34", activeforeground="white", activebackground="#394150",
-                  bd=0, cursor="hand2", padx=9, pady=5).pack(side="left")
+                  bd=0, cursor="hand2", padx=9, pady=5).pack(side="left", padx=(6,0))
         tk.Label(header, text="WT BATTLE TIMER", font=("Segoe UI", 10, "bold"), fg="#9aa4b2", bg="#181a1f").pack(side="right", pady=5)
         content = tk.Frame(outer, bg="#181a1f"); content.pack(expand=True, fill="both")
         self.profile_label = tk.Label(content, textvariable=self.profile_var, font=("Segoe UI", 14, "bold"), fg="#65d6a6", bg="#181a1f", cursor="hand2")
@@ -133,6 +163,67 @@ class BattleTimer:
         tk.Button(buttons,text="↻  Сброс общего",command=self.reset_total,bg="#3b4352",activebackground="#556177",**style).pack(side="left",padx=(0,4))
         tk.Button(buttons,text="☼  Сброс сегодня",command=self.reset_today,bg="#3b4352",activebackground="#556177",**style).pack(side="left",padx=4)
         tk.Button(buttons,textvariable=self.pause_var,command=self.toggle_pause,bg="#2563a9",activebackground="#3177c5",**style).pack(side="left",padx=(4,0))
+    def show_settings(self) -> None:
+        if self.settings_popup and self.settings_popup.winfo_exists():
+            self.close_settings(); return
+        popup = self.settings_popup = tk.Toplevel(self.root)
+        popup.title("Настройки — WT Battle Timer"); popup.configure(bg="#181a1f"); popup.resizable(False, False)
+        popup.transient(self.root); popup.protocol("WM_DELETE_WINDOW", self.close_settings)
+        popup.geometry(f"340x228+{self.root.winfo_rootx()+12}+{self.root.winfo_rooty()+38}")
+        body = tk.Frame(popup, bg="#181a1f", padx=16, pady=13); body.pack(fill="both", expand=True)
+        tk.Label(body, text="НАСТРОЙКИ", font=("Segoe UI", 11, "bold"), fg="#9aa4b2", bg="#181a1f").pack(anchor="w", pady=(0,8))
+        self.autostart_var = tk.BooleanVar(value=self.is_autostart_enabled())
+        self.reset_on_start_var = tk.BooleanVar(value=bool(self.settings["reset_today_on_start"]))
+        self.auto_reset_var = tk.BooleanVar(value=bool(self.settings["auto_reset_enabled"]))
+        self.auto_reset_hours_var = tk.StringVar(value=str(self.settings["auto_reset_hours"]))
+        check_style = {"font": ("Segoe UI", 9), "fg": "#e4e8ef", "bg": "#181a1f", "activeforeground": "white", "activebackground": "#181a1f", "selectcolor": "#242a34", "anchor": "w", "cursor": "hand2"}
+        tk.Checkbutton(body, text="Автозагрузка Windows", variable=self.autostart_var, **check_style).pack(fill="x", pady=1)
+        tk.Checkbutton(body, text="Сбрасывать «Сегодня» при запуске", variable=self.reset_on_start_var, **check_style).pack(fill="x", pady=1)
+        tk.Checkbutton(body, text="Автосброс «Сегодня»", variable=self.auto_reset_var, command=self._update_auto_reset_controls, **check_style).pack(fill="x", pady=(6,1))
+        interval = tk.Frame(body, bg="#181a1f"); interval.pack(fill="x", padx=23)
+        tk.Label(interval, text="Интервал:", font=("Segoe UI", 9), fg="#aeb8c7", bg="#181a1f").pack(side="left")
+        self.auto_reset_spinbox = tk.Spinbox(interval, from_=1, to=8760, width=6, textvariable=self.auto_reset_hours_var,
+                                             font=("Segoe UI", 9), justify="center", bd=0, bg="#303846", fg="white",
+                                             buttonbackground="#303846", insertbackground="white")
+        self.auto_reset_spinbox.pack(side="left", padx=(8,4))
+        tk.Label(interval, text="часов", font=("Segoe UI", 9), fg="#aeb8c7", bg="#181a1f").pack(side="left")
+        tk.Button(body, text="Сохранить", command=self.save_settings, font=("Segoe UI", 9, "bold"), fg="white", bg="#2563a9",
+                  activeforeground="white", activebackground="#3177c5", bd=0, cursor="hand2", padx=14, pady=5).pack(pady=(12,0))
+        self._update_auto_reset_controls()
+        popup.focus_set()
+    def close_settings(self) -> None:
+        if self.settings_popup and self.settings_popup.winfo_exists(): self.settings_popup.destroy()
+        self.settings_popup = None
+    def _update_auto_reset_controls(self) -> None:
+        if hasattr(self, "auto_reset_spinbox"):
+            self.auto_reset_spinbox.configure(state="normal" if self.auto_reset_var.get() else "disabled")
+    def save_settings(self) -> None:
+        try: hours = min(8760, max(1, int(self.auto_reset_hours_var.get())))
+        except (TypeError, ValueError):
+            hours = int(DEFAULT_SETTINGS["auto_reset_hours"])
+        with self.lock:
+            was_enabled = bool(self.settings["auto_reset_enabled"])
+            self.settings["auto_reset_enabled"] = self.auto_reset_var.get()
+            self.settings["auto_reset_hours"] = hours
+            self.settings["reset_today_on_start"] = self.reset_on_start_var.get()
+            if self.settings["auto_reset_enabled"] and not was_enabled:
+                self.settings["last_today_reset"] = time.time()
+        self._set_autostart_enabled(self.autostart_var.get())
+        self._save_data(); self.close_settings()
+    def _reset_all_today_locked(self, now: float) -> None:
+        for profile in self.profiles: profile["today_seconds"] = 0.0
+        self.settings["last_today_reset"] = now
+    def _apply_today_reset_rules_on_start(self) -> bool:
+        now = time.time()
+        if self.settings["reset_today_on_start"]:
+            self._reset_all_today_locked(now); return True
+        if self.settings["auto_reset_enabled"] and now - self.settings["last_today_reset"] >= self.settings["auto_reset_hours"] * 3600:
+            self._reset_all_today_locked(now); return True
+        return False
+    def _apply_scheduled_today_reset_locked(self, now: float) -> bool:
+        if self.settings["auto_reset_enabled"] and now - self.settings["last_today_reset"] >= self.settings["auto_reset_hours"] * 3600:
+            self._reset_all_today_locked(now); return True
+        return False
     def show_profiles(self) -> None:
         if self.profile_popup and self.profile_popup.winfo_exists(): self.profile_popup.destroy(); self.profile_popup = None; return
         popup = self.profile_popup = tk.Toplevel(self.root); popup.overrideredirect(True); popup.configure(bg="#242a34"); popup.attributes("-topmost", True)
@@ -177,6 +268,7 @@ class BattleTimer:
         if self.closing: self.root.destroy(); return
         now=time.monotonic(); save=False
         with self.lock:
+            if self._apply_scheduled_today_reset_locked(time.time()): save=True
             elapsed=now-self.last_tick; self.last_tick=now; p=self.profiles[self.active_profile]
             if self.running and not self.paused: p["total_seconds"]+=elapsed; p["today_seconds"]+=elapsed; save=True
             i=self.active_profile; name,total,today=p["name"],p["total_seconds"],p["today_seconds"]; running,paused=self.running,self.paused
@@ -233,17 +325,19 @@ class BattleTimer:
         try: self._write_autostart_entry()
         except OSError: pass
     def toggle_autostart(self, _icon: Any = None, _item: Any = None) -> None:
+        self._set_autostart_enabled(not self.is_autostart_enabled())
+    def _set_autostart_enabled(self, enabled: bool) -> None:
         entry = autostart_file()
         try:
-            if entry.exists():
-                entry.unlink()
-            else:
+            if enabled:
                 # The VBS launcher keeps the app out of view until the user
                 # chooses “Показать” from the tray menu.
                 self._write_autostart_entry()
+            elif entry.exists(): entry.unlink()
         except OSError:
             return
-        self.tray_icon.update_menu()
+        if hasattr(self, "autostart_var"): self.autostart_var.set(self.is_autostart_enabled())
+        if hasattr(self, "tray_icon"): self.tray_icon.update_menu()
     def hide_window(self)->None:self.root.withdraw()
     def show_window(self,_icon:Any=None,_item:Any=None)->None:self.show_requested.set()
     def _show_window(self)->None:self.root.deiconify();self.root.lift();self.root.focus_force()

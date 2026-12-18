@@ -14,8 +14,9 @@
 - Пауза и две отдельные кнопки сброса: **«Сброс общего»** обнуляет только бессрочный счётчик активного профиля, а **«Сброс сегодня»** — только счётчик «Сегодня».
 - Проверка боя через `mission.json` и `map_info.json`, чтобы не считать время в ангаре.
 - Тёмная компактная тема, трей-меню и автозагрузка Windows.
+- Шестерёнка настроек: автозагрузка, сброс «Сегодня» при запуске и периодический автосброс с настраиваемым интервалом (по умолчанию — 24 часа).
 - При автозапуске программа сразу скрыта в системном трее; окно открывается только через «Показать» в меню иконки.
-- Сохранение локальных данных рядом с EXE.
+- Сохранение локальных данных в AppData, отдельно от EXE.
 
 ## Быстрый запуск — готовый EXE
 
@@ -39,6 +40,8 @@ PyInstaller сначала создаёт файл `dist\WT Battle Timer.exe`, �
 
 Файл `%APPDATA%\\WT Battle Timer\\wt_timer_data.json` хранит профили и счётчики. Не удаляйте его, если хотите сохранить статистику. При первом запуске новой версии прежний `wt_timer_data.json`, находящийся рядом с EXE, автоматически переносится в AppData; исходный файл остаётся как резервная копия.
 
+В шестерёнке можно включить автосброс «Сегодня» и задать период от 1 до 8760 часов; новый по умолчанию равен 24 часам. Такой сброс одновременно очищает только значения «Сегодня» у всех пяти профилей и никогда не затрагивает «Общее время». Отдельная опция «Сбрасывать „Сегодня“ при запуске» делает то же самое при каждом новом запуске программы. Обе опции можно отключить.
+
 ## Данные
 
 Профили сохраняются локально в `%APPDATA%\\WT Battle Timer\\wt_timer_data.json`. Этот файл намеренно не входит в Git, чтобы личные данные и игровая статистика не публиковались.
@@ -59,8 +62,9 @@ WT Battle Timer is a lightweight Windows timer that tracks time spent in War Thu
 - Pause control and two explicit reset buttons: **Reset total** clears only the active profile's lifetime counter, while **Reset today** clears only its today counter.
 - Battle detection via `mission.json` and `map_info.json`, preventing time from being counted in the hangar.
 - Compact dark UI, system-tray menu, and Windows autostart.
+- A settings gear for autostart, resetting Today on every app launch, and scheduled Today resets with a configurable interval (24 hours by default).
 - On Windows autostart, the app begins hidden in the system tray; use “Show” from the tray menu to open its window.
-- Local data stored next to the executable.
+- Local data stored in AppData, separately from the executable.
 
 ## Quick start — ready-made EXE
 
@@ -83,6 +87,8 @@ The compiled EXE is intentionally not stored in the repository. To create it fro
 5. `WT Battle Timer.exe` will appear in the project root. Use that file or `run.bat` later. Do not launch the file from `dist`; it is an intermediate build output.
 
 `%APPDATA%\\WT Battle Timer\\wt_timer_data.json` stores profiles and timer values. Keep it if you want to retain your statistics. On the first run, the new version migrates a legacy `wt_timer_data.json` found next to the EXE and leaves that old file as a backup.
+
+Use the settings gear to enable scheduled Today resets and choose an interval from 1 to 8760 hours; the default is 24 hours. A scheduled reset clears only the Today values for all five profiles and never changes lifetime totals. The separate “Reset Today on launch” option performs the same Today-only reset every time the app starts. Both options can be disabled.
 
 ## Data
 

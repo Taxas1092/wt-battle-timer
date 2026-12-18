@@ -3,8 +3,10 @@
   <rect x="115" y="60" width="630" height="450" rx="18" fill="#181a1f" stroke="#394150" stroke-width="2"/>
   <rect x="115" y="60" width="630" height="48" rx="18" fill="#222630"/>
   <text x="142" y="91" fill="#f5f7fa" font-family="Segoe UI, Arial" font-size="18">◷  WT Battle Timer</text>
-  <rect x="145" y="132" width="130" height="38" rx="7" fill="#242a34"/>
-  <text x="164" y="157" fill="#cdd5e1" font-family="Segoe UI, Arial" font-size="16">☰  Профили</text>
+  <rect x="145" y="132" width="38" height="38" rx="7" fill="#242a34"/>
+  <text x="164" y="157" fill="#cdd5e1" font-family="Segoe UI Symbol, Segoe UI, Arial" font-size="18" text-anchor="middle">⚙</text>
+  <rect x="191" y="132" width="130" height="38" rx="7" fill="#242a34"/>
+  <text x="210" y="157" fill="#cdd5e1" font-family="Segoe UI, Arial" font-size="16">☰  Профили</text>
   <text x="716" y="157" fill="#9aa4b2" font-family="Segoe UI, Arial" font-size="16" font-weight="bold" text-anchor="end">WT BATTLE TIMER</text>
   <text x="430" y="215" fill="#65d6a6" font-family="Segoe UI, Arial" font-size="25" font-weight="bold" text-anchor="middle">Профиль 1</text>
   <text x="430" y="252" fill="#9aa4b2" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" text-anchor="middle">ОБЩЕЕ ВРЕМЯ</text>
