@@ -46,6 +46,8 @@ PyInstaller сначала создаёт файл `dist\WT Battle Timer.exe`, �
 
 Профили сохраняются локально в `%APPDATA%\\WT Battle Timer\\wt_timer_data.json`. Этот файл намеренно не входит в Git, чтобы личные данные и игровая статистика не публиковались.
 
+Исходный код, документация, иконка, сценарии сборки и `PROJECT_LOG.md` находятся в GitHub и могут быть восстановлены после удаления локальной папки проекта. В репозиторий намеренно не загружаются личная статистика из AppData, виртуальная среда и временные файлы сборки; готовый EXE всегда доступен в [Releases](../../releases/latest).
+
 ---
 
 <a id="english"></a>
@@ -93,3 +95,5 @@ Use the settings gear to enable scheduled Today resets and choose an interval fr
 ## Data
 
 Profile data is stored locally in `%APPDATA%\\WT Battle Timer\\wt_timer_data.json`. The file is intentionally ignored by Git so personal usage data is never published.
+
+Source code, documentation, the icon, build scripts, and `PROJECT_LOG.md` are stored on GitHub and can be restored after deleting the local project folder. Personal AppData statistics, the virtual environment, and temporary build output are intentionally excluded; the ready-made EXE is always available from [Releases](../../releases/latest).

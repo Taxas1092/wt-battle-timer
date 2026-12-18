@@ -140,9 +140,9 @@ class BattleTimer:
     def _build_ui(self) -> None:
         outer = tk.Frame(self.root, bg="#181a1f", padx=16, pady=13); outer.pack(expand=True, fill="both")
         header = tk.Frame(outer, bg="#181a1f"); header.pack(fill="x")
-        self.settings_button = tk.Button(header, text="⚙", command=self.show_settings, font=("Segoe UI Symbol", 12, "bold"),
-                                         fg="#cdd5e1", bg="#242a34", activeforeground="white", activebackground="#394150",
-                                         bd=0, cursor="hand2", padx=7, pady=2)
+        self.settings_button = tk.Button(header, text="⚙", command=self.show_settings, font=("Segoe UI Symbol", 13, "bold"),
+                                         fg="#d7deea", bg="#2b3340", activeforeground="white", activebackground="#3d4b60",
+                                         relief="flat", bd=0, cursor="hand2", padx=8, pady=2)
         self.settings_button.pack(side="left")
         Tooltip(self.settings_button, lambda: "Настройки")
         tk.Button(header, text="☰  Профили", command=self.show_profiles, font=("Segoe UI", 9, "bold"),
@@ -169,26 +169,41 @@ class BattleTimer:
         popup = self.settings_popup = tk.Toplevel(self.root)
         popup.title("Настройки — WT Battle Timer"); popup.configure(bg="#181a1f"); popup.resizable(False, False)
         popup.transient(self.root); popup.protocol("WM_DELETE_WINDOW", self.close_settings)
-        popup.geometry(f"340x228+{self.root.winfo_rootx()+12}+{self.root.winfo_rooty()+38}")
-        body = tk.Frame(popup, bg="#181a1f", padx=16, pady=13); body.pack(fill="both", expand=True)
-        tk.Label(body, text="НАСТРОЙКИ", font=("Segoe UI", 11, "bold"), fg="#9aa4b2", bg="#181a1f").pack(anchor="w", pady=(0,8))
+        popup.geometry(f"380x365+{self.root.winfo_rootx()+12}+{self.root.winfo_rooty()+38}")
+        body = tk.Frame(popup, bg="#181a1f", padx=14, pady=13); body.pack(fill="both", expand=True)
+        heading = tk.Frame(body, bg="#242a34", padx=12, pady=9); heading.pack(fill="x", pady=(0,9))
+        tk.Label(heading, text="⚙  НАСТРОЙКИ", font=("Segoe UI", 11, "bold"), fg="#e7ecf4", bg="#242a34").pack(anchor="w")
+        tk.Label(heading, text="Запуск и правила для счётчика «Сегодня»", font=("Segoe UI", 8), fg="#aeb8c7", bg="#242a34").pack(anchor="w", pady=(2,0))
         self.autostart_var = tk.BooleanVar(value=self.is_autostart_enabled())
         self.reset_on_start_var = tk.BooleanVar(value=bool(self.settings["reset_today_on_start"]))
         self.auto_reset_var = tk.BooleanVar(value=bool(self.settings["auto_reset_enabled"]))
         self.auto_reset_hours_var = tk.StringVar(value=str(self.settings["auto_reset_hours"]))
-        check_style = {"font": ("Segoe UI", 9), "fg": "#e4e8ef", "bg": "#181a1f", "activeforeground": "white", "activebackground": "#181a1f", "selectcolor": "#242a34", "anchor": "w", "cursor": "hand2"}
-        tk.Checkbutton(body, text="Автозагрузка Windows", variable=self.autostart_var, **check_style).pack(fill="x", pady=1)
-        tk.Checkbutton(body, text="Сбрасывать «Сегодня» при запуске", variable=self.reset_on_start_var, **check_style).pack(fill="x", pady=1)
-        tk.Checkbutton(body, text="Автосброс «Сегодня»", variable=self.auto_reset_var, command=self._update_auto_reset_controls, **check_style).pack(fill="x", pady=(6,1))
-        interval = tk.Frame(body, bg="#181a1f"); interval.pack(fill="x", padx=23)
-        tk.Label(interval, text="Интервал:", font=("Segoe UI", 9), fg="#aeb8c7", bg="#181a1f").pack(side="left")
+        self.setting_toggle_buttons: list[tuple[tk.Checkbutton, tk.BooleanVar]] = []
+        def setting_row(parent: tk.Widget, title: str, description: str, variable: tk.BooleanVar, command: Any = None) -> None:
+            row = tk.Frame(parent, bg="#20242c", padx=11, pady=7); row.pack(fill="x", pady=(0,5))
+            text = tk.Frame(row, bg="#20242c"); text.pack(side="left", fill="x", expand=True)
+            tk.Label(text, text=title, font=("Segoe UI", 9, "bold"), fg="#edf1f7", bg="#20242c").pack(anchor="w")
+            tk.Label(text, text=description, font=("Segoe UI", 8), fg="#aeb8c7", bg="#20242c").pack(anchor="w", pady=(1,0))
+            button = tk.Checkbutton(row, variable=variable, indicatoron=False, command=command or self._refresh_setting_toggle_buttons,
+                                    font=("Segoe UI", 8, "bold"), fg="white", activeforeground="white", relief="flat", bd=0,
+                                    cursor="hand2", padx=8, pady=4)
+            button.pack(side="right", padx=(8,0))
+            self.setting_toggle_buttons.append((button, variable))
+        setting_row(body, "Автозагрузка Windows", "Запускать программу скрыто в трее", self.autostart_var)
+        setting_row(body, "Автосброс «Сегодня»", "Сбрасывать все профили по заданному интервалу", self.auto_reset_var, self._update_auto_reset_controls)
+        interval = tk.Frame(body, bg="#20242c", padx=11, pady=7); interval.pack(fill="x", pady=(0,5))
+        tk.Label(interval, text="Интервал автосброса", font=("Segoe UI", 9, "bold"), fg="#edf1f7", bg="#20242c").pack(side="left")
         self.auto_reset_spinbox = tk.Spinbox(interval, from_=1, to=8760, width=6, textvariable=self.auto_reset_hours_var,
                                              font=("Segoe UI", 9), justify="center", bd=0, bg="#303846", fg="white",
                                              buttonbackground="#303846", insertbackground="white")
-        self.auto_reset_spinbox.pack(side="left", padx=(8,4))
-        tk.Label(interval, text="часов", font=("Segoe UI", 9), fg="#aeb8c7", bg="#181a1f").pack(side="left")
-        tk.Button(body, text="Сохранить", command=self.save_settings, font=("Segoe UI", 9, "bold"), fg="white", bg="#2563a9",
-                  activeforeground="white", activebackground="#3177c5", bd=0, cursor="hand2", padx=14, pady=5).pack(pady=(12,0))
+        self.auto_reset_spinbox.pack(side="right", padx=(4,0))
+        tk.Label(interval, text="часов", font=("Segoe UI", 8), fg="#aeb8c7", bg="#20242c").pack(side="right")
+        setting_row(body, "Сбрасывать при запуске", "Обнулять «Сегодня» при каждом запуске", self.reset_on_start_var)
+        footer = tk.Frame(body, bg="#181a1f"); footer.pack(fill="x", pady=(3,0))
+        tk.Button(footer, text="Отмена", command=self.close_settings, font=("Segoe UI", 9), fg="#d7deea", bg="#303846",
+                  activeforeground="white", activebackground="#414c5e", bd=0, cursor="hand2", padx=13, pady=5).pack(side="right")
+        tk.Button(footer, text="Сохранить", command=self.save_settings, font=("Segoe UI", 9, "bold"), fg="white", bg="#2563a9",
+                  activeforeground="white", activebackground="#3177c5", bd=0, cursor="hand2", padx=13, pady=5).pack(side="right", padx=(0,6))
         self._update_auto_reset_controls()
         popup.focus_set()
     def close_settings(self) -> None:
@@ -197,6 +212,11 @@ class BattleTimer:
     def _update_auto_reset_controls(self) -> None:
         if hasattr(self, "auto_reset_spinbox"):
             self.auto_reset_spinbox.configure(state="normal" if self.auto_reset_var.get() else "disabled")
+        self._refresh_setting_toggle_buttons()
+    def _refresh_setting_toggle_buttons(self) -> None:
+        for button, variable in getattr(self, "setting_toggle_buttons", []):
+            enabled = variable.get()
+            button.configure(text="✓  ВКЛ" if enabled else "ВЫКЛ", bg="#237b59" if enabled else "#3b4352", activebackground="#2d9a70" if enabled else "#556177")
     def save_settings(self) -> None:
         try: hours = min(8760, max(1, int(self.auto_reset_hours_var.get())))
         except (TypeError, ValueError):
@@ -282,10 +302,14 @@ class BattleTimer:
         self.close_profiles()
         self._save_data()
     def reset_total(self)->None:
-        with self.lock:self.profiles[self.active_profile]["total_seconds"]=0.0
+        with self.lock:
+            self.profiles[self.active_profile]["total_seconds"]=0.0
+            self.last_tick=time.monotonic()
         self._save_data()
     def reset_today(self)->None:
-        with self.lock:self.profiles[self.active_profile]["today_seconds"]=0.0
+        with self.lock:
+            self.profiles[self.active_profile]["today_seconds"]=0.0
+            self.last_tick=time.monotonic()
         self._save_data()
     def toggle_pause(self)->None:
         with self.lock:self.paused=not self.paused
